@@ -1,0 +1,317 @@
+<title>Prismo Games</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Prismo Games – jocuri puzzle colorate, relaxante și gratuite pentru Android. Prismo 2048 și Prismo Arrows.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: noapte de arcade – titlul din plăci colorate, apoi câte un panou lat pentru fiecare joc (text + 3 ecrane de telefon), despre, comunitate, contact */
+:root{
+  --ink:#14101e; --panel:#1f1a2c; --panel2:#2a2339; --line:rgba(236,226,255,.10);
+  --fg:#f4eff8; --muted:#b6abc6; --accent:#f3a712;
+  --r1:#e4572e; --r2:#f3a712; --r3:#2ba84a; --r4:#2f86c8; --r5:#8e5bd3; --r6:#e0457b;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--ink)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+
+/* bara de sus */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(20,16,30,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;padding-block:12px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 1.35rem/1 var(--display)}
+.logo .m{display:grid;grid-template-columns:repeat(2,12px);gap:3px}
+.logo .m i{width:12px;height:12px;border-radius:3px}
+.logo .w i{font-style:normal}
+.w i:nth-child(1){color:var(--r4)}.w i:nth-child(2){color:var(--r6)}.w i:nth-child(3){color:var(--r3)}.w i:nth-child(4){color:var(--r2)}.w i:nth-child(5){color:var(--r5)}.w i:nth-child(6){color:var(--r1)}
+nav{margin-left:auto;display:flex;align-items:center;gap:6px}
+nav a{text-decoration:none;color:var(--muted);font-weight:700;font-size:.95rem;padding:6px 10px;border-radius:10px}
+nav a:hover{color:var(--fg);background:var(--panel)}
+.lang{display:flex;background:var(--panel);border-radius:12px;padding:3px;gap:2px;margin-left:6px}
+.lang button{font:800 .8rem var(--body);letter-spacing:.06em;border:0;background:transparent;color:var(--muted);padding:6px 10px;border-radius:9px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--panel2);color:var(--fg)}
+@media (max-width:640px){nav a{display:none}}
+
+/* hero */
+.hero{padding-block:72px 64px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-40% -10% auto;height:120%;background:radial-gradient(ellipse at 50% 60%,rgba(142,91,211,.28),transparent 60%);pointer-events:none}
+.tiles{display:flex;justify-content:center;gap:clamp(6px,1.6vw,14px);flex-wrap:wrap;position:relative}
+.tile{width:clamp(52px,12vw,104px);aspect-ratio:1;max-width:100%;border-radius:22%;display:grid;place-items:center;font:800 clamp(2rem,7.4vw,4.6rem)/1 var(--display);color:#fff;cursor:pointer;border:0;
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.22),0 10px 24px rgba(0,0,0,.35);text-shadow:0 2px 0 rgba(0,0,0,.2);animation:drop .7s cubic-bezier(.3,1.6,.5,1) both;transition:transform .15s}
+.tile:hover{transform:translateY(-4px) rotate(-3deg)}
+.tile.bump{animation:bump .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes drop{from{transform:translateY(-60px) scale(.6);opacity:0}}
+@keyframes bump{40%{transform:scale(1.22) rotate(6deg)}}
+.games-word{font:800 clamp(2.2rem,7vw,4.4rem)/1 var(--display);margin:18px 0 0;letter-spacing:.01em}
+.hero p.lead{max-width:34rem;margin:16px auto 0;color:var(--muted);font-size:1.15rem;text-wrap:balance}
+.cta{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:10px;font:800 1rem var(--body);text-decoration:none;padding:13px 22px;border-radius:14px;border:0;cursor:pointer}
+.btn.play{background:var(--fg);color:var(--ink)}
+.btn.play svg{width:20px;height:20px}
+.btn.ghost{background:var(--panel);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.soon{background:var(--panel2);color:var(--muted);cursor:default}
+.hint{margin-top:14px;font-size:.85rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.tile,.tile.bump{animation:none}html{scroll-behavior:auto}}
+
+/* secțiuni */
+section{padding-block:56px}
+h2{font:800 clamp(1.8rem,4.4vw,2.6rem)/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+.eyebrow{font:800 .78rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 32px;max-width:40rem}
+
+/* panou joc */
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:center;background:var(--panel);border-radius:28px;padding:36px;position:relative;overflow:hidden}
+.game+.game{margin-top:28px}
+.game::before{content:"";position:absolute;top:22px;right:24px;width:44px;height:12px;background:radial-gradient(circle at 6px 6px,var(--r3) 5px,transparent 5.5px),radial-gradient(circle at 22px 6px,var(--r6) 5px,transparent 5.5px),radial-gradient(circle at 38px 6px,var(--r4) 5px,transparent 5.5px);opacity:.8}
+.ghead{display:flex;align-items:center;gap:16px}
+.ghead img{width:78px;height:78px;border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.ghead h3{font:800 1.9rem/1 var(--display);margin:0}
+.badge{display:inline-block;font:800 .72rem var(--body);letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:20px;margin-top:6px}
+.badge.live{background:rgba(43,168,74,.18);color:#6fd88a}
+.badge.soon{background:rgba(142,91,211,.22);color:#c4a5f3}
+.game p.desc{color:var(--muted);margin:18px 0 0}
+.feats{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.feats li{display:flex;gap:10px;align-items:baseline}
+.feats li::before{content:"";flex:none;width:10px;height:10px;border-radius:3px;background:var(--c,var(--r2));transform:translateY(-1px)}
+.gact{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;align-items:center}
+.gact .pp{font-size:.88rem;color:var(--muted);font-weight:700}
+.shots{display:flex;gap:14px;justify-content:center;min-width:0}
+.phone{flex:0 1 190px;min-width:0;aspect-ratio:9/16;max-width:100%;border-radius:22px;overflow:hidden;background:#000;border:5px solid #0b0910;box-shadow:0 16px 36px rgba(0,0,0,.5)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.phone:nth-child(2){transform:translateY(-18px)}
+@media (max-width:860px){
+  .game{grid-template-columns:minmax(0,1fr);padding:26px 22px}
+  .shots{justify-content:flex-start;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+  .phone{flex:0 0 46%;scroll-snap-align:start}
+  .phone:nth-child(2){transform:none}
+}
+
+/* despre */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:8px}
+.fact{border-top:3px solid var(--c);padding-top:14px}
+.fact b{display:block;font:800 1.25rem var(--display)}
+.fact span{color:var(--muted);font-size:.95rem}
+@media (max-width:700px){.facts{grid-template-columns:minmax(0,1fr)}}
+
+/* comunitate + contact */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:22px;padding:26px;min-width:0}
+.card h3{font:800 1.35rem var(--display);margin:0 0 6px}
+.card p{color:var(--muted);margin:0 0 16px}
+.social{display:flex;gap:10px;flex-wrap:wrap}
+.social a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;background:var(--panel2);padding:10px 16px;border-radius:12px}
+.social a:hover{background:#352c47}
+.social svg{width:18px;height:18px}
+.mail{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mail code{font:700 1rem var(--body);background:var(--panel2);padding:10px 14px;border-radius:12px;user-select:all;overflow-wrap:anywhere}
+.copy{font:800 .9rem var(--body);border:0;background:var(--fg);color:var(--ink);padding:10px 14px;border-radius:12px;cursor:pointer}
+
+footer{border-top:1px solid var(--line);margin-top:24px}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;padding-block:26px 34px;color:var(--muted);font-size:.9rem}
+footer nav{margin:0;gap:14px}
+footer nav a{display:inline;padding:0;font-weight:700}
+</style>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Prismo Games">
+      <span class="m" aria-hidden="true"><i style="background:var(--r3)"></i><i style="background:var(--r4)"></i><i style="background:var(--r6)"></i><i style="background:var(--r5)"></i></span>
+      <span><span class="w"><i>P</i><i>r</i><i>i</i><i>s</i><i>m</i><i>o</i></span> Games</span>
+    </a>
+    <nav aria-label="Meniu">
+      <a href="#jocuri" data-i="navGames">Jocuri</a>
+      <a href="#despre" data-i="navAbout">Despre</a>
+      <a href="#contact" data-i="navContact">Contact</a>
+      <div class="lang" role="group" aria-label="Limba / Language">
+        <button type="button" data-l="ro" aria-pressed="true">RO</button>
+        <button type="button" data-l="en" aria-pressed="false">EN</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="tiles" aria-label="Prismo">
+        <button type="button" class="tile" style="background:var(--r4);animation-delay:.05s" aria-label="P">P</button>
+        <button type="button" class="tile" style="background:var(--r6);animation-delay:.12s" aria-label="r">r</button>
+        <button type="button" class="tile" style="background:var(--r3);animation-delay:.19s" aria-label="i">i</button>
+        <button type="button" class="tile" style="background:var(--r2);animation-delay:.26s" aria-label="s">s</button>
+        <button type="button" class="tile" style="background:var(--r5);animation-delay:.33s" aria-label="m">m</button>
+        <button type="button" class="tile" style="background:var(--r1);animation-delay:.40s" aria-label="o">o</button>
+      </div>
+      <h1 class="games-word">Games</h1>
+      <p class="lead" data-i="lead">Jocuri puzzle colorate, relaxante și gratuite. Pentru o pauză scurtă sau o seară întreagă.</p>
+      <div class="cta">
+        <a class="btn play" href="https://play.google.com/store/apps/details?id=com.prismogames.prismo2048" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2ba84a" d="M3.6 1.8 13.4 12 3.6 22.2c-.4-.2-.6-.6-.6-1.1V2.9c0-.5.2-.9.6-1.1z"/><path fill="#f3a712" d="m16.8 8.6-3.4 3.4 3.4 3.4 3.8-2.2c.8-.5.8-1.7 0-2.2z"/><path fill="#e4572e" d="M13.4 12 3.6 22.2c.3.2.8.2 1.2 0l12-6.8z"/><path fill="#2f86c8" d="M3.6 1.8c.4-.2.9-.2 1.2 0l12 6.8-3.4 3.4z"/></svg>
+          <span data-i="ctaPlay">Prismo 2048 pe Google Play</span>
+        </a>
+        <a class="btn ghost" href="#jocuri" data-i="ctaGames">Vezi jocurile</a>
+      </div>
+      <p class="hint" data-i="hint">Apasă pe litere 🙂</p>
+    </div>
+  </section>
+
+  <section id="jocuri">
+    <div class="wrap">
+      <p class="eyebrow" data-i="gEyebrow">Jocurile noastre</p>
+      <h2 data-i="gTitle">Două puzzle-uri, aceleași culori vii</h2>
+      <p class="sub" data-i="gSub">Fiecare joc e gratuit, merge și fără internet și nu îți cere niciun cont.</p>
+
+      <article class="game">
+        <div>
+          <div class="ghead">
+            <img src="img/icon-2048.webp" alt="Iconița Prismo 2048" width="78" height="78">
+            <div><h3>Prismo 2048</h3><span class="badge live" data-i="live">Pe Google Play</span></div>
+          </div>
+          <p class="desc" data-i="d2048">Clasicul 2048, mai colorat. Unește plăcile cu același număr și urcă spre 2048, apoi mai departe, până la placa de aur 8192.</p>
+          <ul class="feats">
+            <li style="--c:var(--r6)" data-i="f2048a">Placa prismă ×2 se unește cu orice număr și îl dublează</li>
+            <li style="--c:var(--r4)" data-i="f2048b">Provocarea zilei: aceleași plăci pentru toată lumea, mutări limitate</li>
+            <li style="--c:var(--r3)" data-i="f2048c">Serie de zile la rând, de împărțit cu prietenii</li>
+          </ul>
+          <div class="gact">
+            <a class="btn play" href="https://play.google.com/store/apps/details?id=com.prismogames.prismo2048" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2ba84a" d="M3.6 1.8 13.4 12 3.6 22.2c-.4-.2-.6-.6-.6-1.1V2.9c0-.5.2-.9.6-1.1z"/><path fill="#f3a712" d="m16.8 8.6-3.4 3.4 3.4 3.4 3.8-2.2c.8-.5.8-1.7 0-2.2z"/><path fill="#e4572e" d="M13.4 12 3.6 22.2c.3.2.8.2 1.2 0l12-6.8z"/><path fill="#2f86c8" d="M3.6 1.8c.4-.2.9-.2 1.2 0l12 6.8-3.4 3.4z"/></svg>
+              <span data-i="get">Descarcă din Google Play</span>
+            </a>
+            <a class="pp" href="privacy-2048.html" data-i="privacy">Politica de confidențialitate</a>
+          </div>
+        </div>
+        <div class="shots">
+          <div class="phone"><img data-shot="2048-1" src="img/2048-1-ro.webp" alt="Prismo 2048: tabla de joc cu placa prismă ×2" loading="lazy"></div>
+          <div class="phone"><img data-shot="2048-2" src="img/2048-2-ro.webp" alt="Prismo 2048: placa de aur 8192" loading="lazy"></div>
+          <div class="phone"><img data-shot="2048-3" src="img/2048-3-ro.webp" alt="Prismo 2048: provocarea zilei" loading="lazy"></div>
+        </div>
+      </article>
+
+      <article class="game">
+        <div>
+          <div class="ghead">
+            <img src="img/icon-arrows.webp" alt="Iconița Prismo Arrows" width="78" height="78">
+            <div><h3>Prismo Arrows</h3><span class="badge soon" data-i="soon">În curând</span></div>
+          </div>
+          <p class="desc" data-i="dArrows">Atinge o săgeată și o vezi zburând de pe tablă. Găsește ordinea corectă și golește tabla fără ca săgețile să se lovească.</p>
+          <ul class="feats">
+            <li style="--c:var(--r2)" data-i="fArrA">105 niveluri în 7 lumi, fiecare cu ceva nou</li>
+            <li style="--c:var(--r1)" data-i="fArrB">Rotative, gheață, lacăte, portaluri, săgeți de foc și gemene</li>
+            <li style="--c:var(--r5)" data-i="fArrC">Un boss la finalul fiecărei lumi și marele boss de la nivelul 100</li>
+          </ul>
+          <div class="gact">
+            <span class="btn soon" data-i="soonBtn">În curând pe Google Play</span>
+            <a class="pp" href="privacy-arrows.html" data-i="privacy">Politica de confidențialitate</a>
+          </div>
+        </div>
+        <div class="shots">
+          <div class="phone"><img data-shot="arrows-1" src="img/arrows-1-ro.webp" alt="Prismo Arrows: harta lumilor" loading="lazy"></div>
+          <div class="phone"><img data-shot="arrows-2" src="img/arrows-2-ro.webp" alt="Prismo Arrows: un nivel cu săgeți" loading="lazy"></div>
+          <div class="phone"><img data-shot="arrows-3" src="img/arrows-3-ro.webp" alt="Prismo Arrows: lumea Vulcan, cu săgeți de foc" loading="lazy"></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="despre">
+    <div class="wrap">
+      <p class="eyebrow" data-i="aEyebrow">Despre noi</p>
+      <h2 data-i="aTitle">Un studio mic, din România</h2>
+      <p class="sub" data-i="aSub">Prismo Games face jocuri puzzle simple de învățat și greu de lăsat din mână. Fiecare joc are culorile noastre, nivelurile sunt gândite cu grijă, iar reclamele nu te întrerup din joc.</p>
+      <div class="facts">
+        <div class="fact" style="--c:var(--r3)"><b data-i="k1">Gratuit</b><span data-i="k1t">Toate jocurile se descarcă și se joacă gratuit.</span></div>
+        <div class="fact" style="--c:var(--r4)"><b data-i="k2">Fără cont</b><span data-i="k2t">Nu îți cerem nume, email sau parolă. Progresul rămâne pe telefonul tău.</span></div>
+        <div class="fact" style="--c:var(--r6)"><b data-i="k3">Merge offline</b><span data-i="k3t">Poți juca în avion, în metrou sau oriunde nu ai semnal.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap two">
+      <div class="card">
+        <h3 data-i="sTitle">Urmărește-ne</h3>
+        <p data-i="sText">Postăm zilnic provocări scurte. Vezi dacă poți bate scorurile noastre.</p>
+        <div class="social">
+          <a href="https://www.tiktok.com/@prismo.games3" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2-2.8V9a6.2 6.2 0 1 0 5.3 6.2V8.4a7.6 7.6 0 0 0 4.4 1.4V6.5a4.4 4.4 0 0 1-4.4-4.5z"/></svg>
+            TikTok
+          </a>
+          <a href="https://www.instagram.com/prismo.games/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 2c-2.7 0-3.1 0-4.1.1-3.7.2-5.6 2-5.8 5.8C2 8.9 2 9.3 2 12s0 3.1.1 4.1c.2 3.7 2 5.6 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.7-.2 5.6-2 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.2-3.7-2-5.6-5.8-5.8C15.1 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1 2.6.1 3.9 1.4 4 4 .1 1 .1 1.3.1 4s0 3-.1 4c-.1 2.6-1.4 3.9-4 4-1 .1-1.3.1-4 .1s-3 0-4-.1c-2.6-.1-3.9-1.4-4-4C3.9 15 3.9 14.7 3.9 12s0-3 .1-4c.1-2.6 1.4-3.9 4-4 1-.1 1.3-.1 4-.1z"/></svg>
+            Instagram
+          </a>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i="cTitle">Scrie-ne</h3>
+        <p data-i="cText">Ai o idee, ai găsit o problemă sau vrei doar să ne saluți? Răspundem la fiecare mesaj.</p>
+        <div class="mail">
+          <code id="email">prismogames.contact@gmail.com</code>
+          <button type="button" class="copy" id="copyBtn" data-i="copy">Copiază</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Prismo Games · <span data-i="made">Făcut în România</span></span>
+    <nav aria-label="Legal">
+      <a href="privacy-2048.html" data-i="pp2048">Confidențialitate Prismo 2048</a>
+      <a href="privacy-arrows.html" data-i="ppArrows">Confidențialitate Prismo Arrows</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+const T={
+ ro:{navGames:'Jocuri',navAbout:'Despre',navContact:'Contact',lead:'Jocuri puzzle colorate, relaxante și gratuite. Pentru o pauză scurtă sau o seară întreagă.',ctaPlay:'Prismo 2048 pe Google Play',ctaGames:'Vezi jocurile',hint:'Apasă pe litere 🙂',
+  gEyebrow:'Jocurile noastre',gTitle:'Două puzzle-uri, aceleași culori vii',gSub:'Fiecare joc e gratuit, merge și fără internet și nu îți cere niciun cont.',
+  live:'Pe Google Play',soon:'În curând',d2048:'Clasicul 2048, mai colorat. Unește plăcile cu același număr și urcă spre 2048, apoi mai departe, până la placa de aur 8192.',
+  f2048a:'Placa prismă ×2 se unește cu orice număr și îl dublează',f2048b:'Provocarea zilei: aceleași plăci pentru toată lumea, mutări limitate',f2048c:'Serie de zile la rând, de împărțit cu prietenii',
+  get:'Descarcă din Google Play',privacy:'Politica de confidențialitate',
+  dArrows:'Atinge o săgeată și o vezi zburând de pe tablă. Găsește ordinea corectă și golește tabla fără ca săgețile să se lovească.',
+  fArrA:'105 niveluri în 7 lumi, fiecare cu ceva nou',fArrB:'Rotative, gheață, lacăte, portaluri, săgeți de foc și gemene',fArrC:'Un boss la finalul fiecărei lumi și marele boss de la nivelul 100',soonBtn:'În curând pe Google Play',
+  aEyebrow:'Despre noi',aTitle:'Un studio mic, din România',aSub:'Prismo Games face jocuri puzzle simple de învățat și greu de lăsat din mână. Fiecare joc are culorile noastre, nivelurile sunt gândite cu grijă, iar reclamele nu te întrerup din joc.',
+  k1:'Gratuit',k1t:'Toate jocurile se descarcă și se joacă gratuit.',k2:'Fără cont',k2t:'Nu îți cerem nume, email sau parolă. Progresul rămâne pe telefonul tău.',k3:'Merge offline',k3t:'Poți juca în avion, în metrou sau oriunde nu ai semnal.',
+  sTitle:'Urmărește-ne',sText:'Postăm zilnic provocări scurte. Vezi dacă poți bate scorurile noastre.',cTitle:'Scrie-ne',cText:'Ai o idee, ai găsit o problemă sau vrei doar să ne saluți? Răspundem la fiecare mesaj.',copy:'Copiază',copied:'Copiat ✓',
+  made:'Făcut în România',pp2048:'Confidențialitate Prismo 2048',ppArrows:'Confidențialitate Prismo Arrows'},
+ en:{navGames:'Games',navAbout:'About',navContact:'Contact',lead:'Colourful, relaxing and free puzzle games. For a quick break or a whole evening.',ctaPlay:'Prismo 2048 on Google Play',ctaGames:'See the games',hint:'Tap the letters 🙂',
+  gEyebrow:'Our games',gTitle:'Two puzzles, one colourful world',gSub:'Every game is free, works offline and never asks you to sign up.',
+  live:'On Google Play',soon:'Coming soon',d2048:'The classic 2048, with more colour. Merge tiles with the same number, climb to 2048 and keep going all the way to the golden 8192 tile.',
+  f2048a:'The prism ×2 tile merges with any number and doubles it',f2048b:'Daily challenge: the same tiles for everyone, limited moves',f2048c:'Day streaks you can share with friends',
+  get:'Get it on Google Play',privacy:'Privacy policy',
+  dArrows:'Tap an arrow and watch it fly off the board. Find the right order and clear the board without arrows crashing into each other.',
+  fArrA:'105 levels across 7 worlds, each adding something new',fArrB:'Spinners, ice, locks, portals, fire arrows and twins',fArrC:'A boss at the end of every world and the great boss at level 100',soonBtn:'Coming soon to Google Play',
+  aEyebrow:'About us',aTitle:'A small studio from Romania',aSub:'Prismo Games makes puzzle games that are easy to learn and hard to put down. Every game has our colours, the levels are made with care, and ads never interrupt your play.',
+  k1:'Free',k1t:'Every game is free to download and play.',k2:'No account',k2t:'We never ask for your name, email or a password. Your progress stays on your phone.',k3:'Works offline',k3t:'Play on a plane, on the subway or anywhere without signal.',
+  sTitle:'Follow us',sText:'We post short challenges every day. See if you can beat our scores.',cTitle:'Write to us',cText:'Got an idea, found a bug or just want to say hi? We answer every message.',copy:'Copy',copied:'Copied ✓',
+  made:'Made in Romania',pp2048:'Prismo 2048 privacy',ppArrows:'Prismo Arrows privacy'}
+};
+let LANG='ro';
+try{const s=localStorage.getItem('pg-lang');LANG=s||((navigator.language||'en').toLowerCase().startsWith('ro')?'ro':'en')}catch(e){LANG=(navigator.language||'en').toLowerCase().startsWith('ro')?'ro':'en'}
+function apply(){
+  const t=T[LANG];document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-i]').forEach(el=>{const k=el.dataset.i;if(t[k])el.textContent=t[k]});
+  document.querySelectorAll('[data-shot]').forEach(img=>{img.src='img/'+img.dataset.shot+'-'+LANG+'.webp'});
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
+}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{LANG=b.dataset.l;try{localStorage.setItem('pg-lang',LANG)}catch(e){}apply()}));
+apply();
+// literele-placă sar când le atingi
+document.querySelectorAll('.tile').forEach(el=>el.addEventListener('click',()=>{el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}));
+// copiere email
+document.getElementById('copyBtn').addEventListener('click',async()=>{
+  const btn=document.getElementById('copyBtn'),txt=document.getElementById('email').textContent;
+  try{await navigator.clipboard.writeText(txt);btn.textContent=T[LANG].copied;setTimeout(()=>btn.textContent=T[LANG].copy,1800)}
+  catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('email'));const s=getSelection();s.removeAllRanges();s.addRange(r)}
+});
+</script>
